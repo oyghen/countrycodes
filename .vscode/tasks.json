@@ -2,9 +2,14 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Install workspace dependencies",
-            "type": "shell",
-            "command": "uv sync --dev --all-packages",
+            "label": "Install Workspace Dependencies",
+            "type": "process",
+            "command": "uv",
+            "args": [
+                "sync",
+                "--dev",
+                "--all-packages"
+            ],
             "inAgents": true,
             "runOptions": {
                 "runOn": "worktreeCreated"
@@ -12,15 +17,22 @@
             "problemMatcher": []
         },
         {
-            "label": "pre-commit all",
-            "type": "shell",
-            "command": "uv run pre-commit run --all-files",
+            "label": "Run All Pre-Commit Checks",
+            "type": "process",
+            "command": "uv",
+            "args": [
+                "run",
+                "--no-sync",
+                "pre-commit",
+                "run",
+                "--all-files"
+            ],
             "inAgents": true,
             "problemMatcher": []
         },
         {
-            "label": "pytest",
-            "type": "shell",
+            "label": "Run Pytest",
+            "type": "process",
             "command": "uv",
             "args": [
                 "run",
@@ -31,14 +43,16 @@
                 "--ignore=user",
                 "--ignore=version.py"
             ],
+            "group": "test",
             "inAgents": true,
             "problemMatcher": []
         },
         {
-            "label": "CountryCodes: Checks",
+            "label": "Run Code Quality Checks",
             "dependsOn": [
-                "pre-commit all",
-                "pytest"
+                "Install Workspace Dependencies",
+                "Run All Pre-Commit Checks",
+                "Run Pytest"
             ],
             "dependsOrder": "sequence",
             "inAgents": true,
