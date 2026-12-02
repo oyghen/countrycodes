@@ -380,9 +380,31 @@ def test_list_displays_common_name(runner: CliRunner) -> None:
     assert "Province of China" not in taiwan_row
 
 
+def test_table_headers_supports_windows_box_borders() -> None:
+    output = (
+        "┌─────────┬──────────────┐\n"
+        "│ Alpha-2 │ Standard UTC │\n"
+        "│         │ Offset       │\n"
+        "├─────────┼──────────────┤\n"
+        "│ GB      │ 0            │\n"
+    )
+
+    assert _table_headers(output) == ("Alpha-2", "Standard UTC Offset")
+
+
 def _table_headers(output: str) -> tuple[str, ...]:
     """Reassemble Rich headers that wrap across multiple header rows."""
-    rows = [line.split("┃") for line in output.splitlines() if line.startswith("┃")]
+    rows = []
+    border = None
+    for line in output.splitlines():
+        if line.startswith(("┃", "│")):
+            if border is None:
+                border = line[0]
+            elif line[0] != border:
+                break
+            rows.append(line.split(border))
+        elif rows:
+            break
     return tuple(
         " ".join(filter(None, (row[index].strip() for row in rows)))
         for index in range(1, len(rows[0]) - 1)
