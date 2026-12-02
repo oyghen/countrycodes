@@ -9,7 +9,12 @@ from functools import cache
 
 @dataclass(frozen=True, slots=True)
 class Country:
-    """Represent an ISO 3166-1 country or territory with geographic and dialing data."""
+    """Represent an ISO 3166-1 country or territory and its available data.
+
+    Standard and daylight UTC offsets are sorted, distinct numeric-hour tuples.
+    Either field is ``None`` when its values are unavailable; daylight offsets
+    are ``None`` for countries without daylight saving.
+    """
 
     alpha2: str
     alpha3: str
@@ -19,6 +24,8 @@ class Country:
     official_name: str | None = None
     common_name: str | None = None
     dial_code: str | None = None
+    standard_utc_offsets: tuple[float, ...] | None = None
+    daylight_utc_offsets: tuple[float, ...] | None = None
 
     @property
     def display_name(self) -> str:
@@ -38,8 +45,8 @@ def list_countries() -> Countries:
 
 
 def _get_countries() -> Countries:
-    """Return the country records before sorting."""
-    return (
+    """Return country records with their available standard and daylight offsets."""
+    countries = (
         Country(
             alpha2="AW",
             alpha3="ABW",
@@ -49,6 +56,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+297",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="AF",
@@ -59,6 +68,8 @@ def _get_countries() -> Countries:
             official_name="Islamic Republic of Afghanistan",
             common_name=None,
             dial_code="+93",
+            standard_utc_offsets=(4.5,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="AO",
@@ -69,6 +80,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Angola",
             common_name=None,
             dial_code="+244",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="AI",
@@ -79,6 +92,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="AX",
@@ -89,6 +104,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+358",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=(3.0,),
         ),
         Country(
             alpha2="AL",
@@ -99,6 +116,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Albania",
             common_name=None,
             dial_code="+355",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="AD",
@@ -109,6 +128,8 @@ def _get_countries() -> Countries:
             official_name="Principality of Andorra",
             common_name=None,
             dial_code="+376",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="AE",
@@ -119,6 +140,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+971",
+            standard_utc_offsets=(4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="AR",
@@ -129,6 +152,8 @@ def _get_countries() -> Countries:
             official_name="Argentine Republic",
             common_name=None,
             dial_code="+54",
+            standard_utc_offsets=(-3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="AM",
@@ -139,6 +164,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Armenia",
             common_name=None,
             dial_code="+374",
+            standard_utc_offsets=(4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="AS",
@@ -149,6 +176,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-11.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="AQ",
@@ -159,6 +188,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code=None,
+            standard_utc_offsets=(-3.0, 0.0, 3.0, 5.0, 7.0, 8.0, 10.0, 12.0),
+            daylight_utc_offsets=(2.0, 13.0),
         ),
         Country(
             alpha2="TF",
@@ -169,6 +200,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code=None,
+            standard_utc_offsets=(5.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="AG",
@@ -179,6 +212,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="AU",
@@ -189,6 +224,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+61",
+            standard_utc_offsets=(8.0, 8.75, 9.5, 10.0, 10.5),
+            daylight_utc_offsets=(10.5, 11.0),
         ),
         Country(
             alpha2="AT",
@@ -199,6 +236,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Austria",
             common_name=None,
             dial_code="+43",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="AZ",
@@ -209,6 +248,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Azerbaijan",
             common_name=None,
             dial_code="+994",
+            standard_utc_offsets=(4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="BI",
@@ -219,6 +260,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Burundi",
             common_name=None,
             dial_code="+257",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="BE",
@@ -229,6 +272,8 @@ def _get_countries() -> Countries:
             official_name="Kingdom of Belgium",
             common_name=None,
             dial_code="+32",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="BJ",
@@ -239,6 +284,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Benin",
             common_name=None,
             dial_code="+229",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="BQ",
@@ -249,6 +296,8 @@ def _get_countries() -> Countries:
             official_name="Bonaire, Sint Eustatius and Saba",
             common_name=None,
             dial_code="+599",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="BF",
@@ -259,6 +308,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+226",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="BD",
@@ -269,6 +320,8 @@ def _get_countries() -> Countries:
             official_name="People's Republic of Bangladesh",
             common_name=None,
             dial_code="+880",
+            standard_utc_offsets=(6.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="BG",
@@ -279,6 +332,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Bulgaria",
             common_name=None,
             dial_code="+359",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=(3.0,),
         ),
         Country(
             alpha2="BH",
@@ -289,6 +344,8 @@ def _get_countries() -> Countries:
             official_name="Kingdom of Bahrain",
             common_name=None,
             dial_code="+973",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="BS",
@@ -299,6 +356,8 @@ def _get_countries() -> Countries:
             official_name="Commonwealth of the Bahamas",
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-5.0,),
+            daylight_utc_offsets=(-4.0,),
         ),
         Country(
             alpha2="BA",
@@ -309,6 +368,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Bosnia and Herzegovina",
             common_name=None,
             dial_code="+387",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="BL",
@@ -319,6 +380,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+590",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="BY",
@@ -329,6 +392,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Belarus",
             common_name=None,
             dial_code="+375",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="BZ",
@@ -339,6 +404,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+501",
+            standard_utc_offsets=(-6.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="BM",
@@ -349,6 +416,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=(-3.0,),
         ),
         Country(
             alpha2="BO",
@@ -359,6 +428,8 @@ def _get_countries() -> Countries:
             official_name="Plurinational State of Bolivia",
             common_name="Bolivia",
             dial_code="+591",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="BR",
@@ -369,6 +440,8 @@ def _get_countries() -> Countries:
             official_name="Federative Republic of Brazil",
             common_name=None,
             dial_code="+55",
+            standard_utc_offsets=(-5.0, -4.0, -3.0, -2.0),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="BB",
@@ -379,6 +452,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="BN",
@@ -389,6 +464,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+673",
+            standard_utc_offsets=(8.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="BT",
@@ -399,6 +476,8 @@ def _get_countries() -> Countries:
             official_name="Kingdom of Bhutan",
             common_name=None,
             dial_code="+975",
+            standard_utc_offsets=(6.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="BV",
@@ -409,6 +488,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code=None,
+            standard_utc_offsets=None,
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="BW",
@@ -419,6 +500,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Botswana",
             common_name=None,
             dial_code="+267",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="CF",
@@ -429,6 +512,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+236",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="CA",
@@ -439,6 +524,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-7.0, -6.0, -5.0, -4.0, -3.5),
+            daylight_utc_offsets=(-8.0, -7.0, -6.0, -5.0, -4.0, -3.0, -2.5),
         ),
         Country(
             alpha2="CC",
@@ -449,6 +536,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+61",
+            standard_utc_offsets=(6.5,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="CH",
@@ -459,6 +548,8 @@ def _get_countries() -> Countries:
             official_name="Swiss Confederation",
             common_name=None,
             dial_code="+41",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="CL",
@@ -469,6 +560,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Chile",
             common_name=None,
             dial_code="+56",
+            standard_utc_offsets=(-6.0, -4.0, -3.0),
+            daylight_utc_offsets=(-5.0, -3.0),
         ),
         Country(
             alpha2="CN",
@@ -479,6 +572,8 @@ def _get_countries() -> Countries:
             official_name="People's Republic of China",
             common_name=None,
             dial_code="+86",
+            standard_utc_offsets=(6.0, 8.0),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="CI",
@@ -489,6 +584,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Côte d'Ivoire",
             common_name=None,
             dial_code="+225",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="CM",
@@ -499,6 +596,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Cameroon",
             common_name=None,
             dial_code="+237",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="CD",
@@ -509,6 +608,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+243",
+            standard_utc_offsets=(1.0, 2.0),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="CG",
@@ -519,6 +620,8 @@ def _get_countries() -> Countries:
             official_name="Republic of the Congo",
             common_name=None,
             dial_code="+242",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="CK",
@@ -529,6 +632,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+682",
+            standard_utc_offsets=(-10.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="CO",
@@ -539,6 +644,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Colombia",
             common_name=None,
             dial_code="+57",
+            standard_utc_offsets=(-5.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="KM",
@@ -549,6 +656,8 @@ def _get_countries() -> Countries:
             official_name="Union of the Comoros",
             common_name=None,
             dial_code="+269",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="CV",
@@ -559,6 +668,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Cabo Verde",
             common_name=None,
             dial_code="+238",
+            standard_utc_offsets=(-1.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="CR",
@@ -569,6 +680,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Costa Rica",
             common_name=None,
             dial_code="+506",
+            standard_utc_offsets=(-6.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="CU",
@@ -579,6 +692,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Cuba",
             common_name=None,
             dial_code="+53",
+            standard_utc_offsets=(-5.0,),
+            daylight_utc_offsets=(-4.0,),
         ),
         Country(
             alpha2="CW",
@@ -589,6 +704,8 @@ def _get_countries() -> Countries:
             official_name="Curaçao",
             common_name=None,
             dial_code="+599",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="CX",
@@ -599,6 +716,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+61",
+            standard_utc_offsets=(7.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="KY",
@@ -609,6 +728,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-5.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="CY",
@@ -619,6 +740,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Cyprus",
             common_name=None,
             dial_code="+357",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=(3.0,),
         ),
         Country(
             alpha2="CZ",
@@ -629,6 +752,8 @@ def _get_countries() -> Countries:
             official_name="Czech Republic",
             common_name=None,
             dial_code="+420",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="DE",
@@ -639,6 +764,8 @@ def _get_countries() -> Countries:
             official_name="Federal Republic of Germany",
             common_name=None,
             dial_code="+49",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="DJ",
@@ -649,6 +776,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Djibouti",
             common_name=None,
             dial_code="+253",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="DM",
@@ -659,6 +788,8 @@ def _get_countries() -> Countries:
             official_name="Commonwealth of Dominica",
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="DK",
@@ -669,6 +800,8 @@ def _get_countries() -> Countries:
             official_name="Kingdom of Denmark",
             common_name=None,
             dial_code="+45",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="DO",
@@ -679,6 +812,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="DZ",
@@ -689,6 +824,8 @@ def _get_countries() -> Countries:
             official_name="People's Democratic Republic of Algeria",
             common_name=None,
             dial_code="+213",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="EC",
@@ -699,6 +836,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Ecuador",
             common_name=None,
             dial_code="+593",
+            standard_utc_offsets=(-6.0, -5.0),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="EG",
@@ -709,6 +848,8 @@ def _get_countries() -> Countries:
             official_name="Arab Republic of Egypt",
             common_name=None,
             dial_code="+20",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=(3.0,),
         ),
         Country(
             alpha2="ER",
@@ -719,6 +860,8 @@ def _get_countries() -> Countries:
             official_name="the State of Eritrea",
             common_name=None,
             dial_code="+291",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="EH",
@@ -729,6 +872,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+212",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=(1.0,),
         ),
         Country(
             alpha2="ES",
@@ -739,6 +884,8 @@ def _get_countries() -> Countries:
             official_name="Kingdom of Spain",
             common_name=None,
             dial_code="+34",
+            standard_utc_offsets=(0.0, 1.0),
+            daylight_utc_offsets=(1.0, 2.0),
         ),
         Country(
             alpha2="EE",
@@ -749,6 +896,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Estonia",
             common_name=None,
             dial_code="+372",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=(3.0,),
         ),
         Country(
             alpha2="ET",
@@ -759,6 +908,8 @@ def _get_countries() -> Countries:
             official_name="Federal Democratic Republic of Ethiopia",
             common_name=None,
             dial_code="+251",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="FI",
@@ -769,6 +920,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Finland",
             common_name=None,
             dial_code="+358",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=(3.0,),
         ),
         Country(
             alpha2="FJ",
@@ -779,6 +932,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Fiji",
             common_name=None,
             dial_code="+679",
+            standard_utc_offsets=(12.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="FK",
@@ -789,6 +944,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+500",
+            standard_utc_offsets=(-3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="FR",
@@ -799,6 +956,8 @@ def _get_countries() -> Countries:
             official_name="French Republic",
             common_name=None,
             dial_code="+33",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="FO",
@@ -809,6 +968,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+298",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=(1.0,),
         ),
         Country(
             alpha2="FM",
@@ -819,6 +980,8 @@ def _get_countries() -> Countries:
             official_name="Federated States of Micronesia",
             common_name=None,
             dial_code="+691",
+            standard_utc_offsets=(10.0, 11.0),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="GA",
@@ -829,6 +992,8 @@ def _get_countries() -> Countries:
             official_name="Gabonese Republic",
             common_name=None,
             dial_code="+241",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="GB",
@@ -839,6 +1004,8 @@ def _get_countries() -> Countries:
             official_name=("United Kingdom of Great Britain and Northern Ireland"),
             common_name=None,
             dial_code="+44",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=(1.0,),
         ),
         Country(
             alpha2="GE",
@@ -849,6 +1016,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+995",
+            standard_utc_offsets=(4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="GG",
@@ -859,6 +1028,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+44",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=(1.0,),
         ),
         Country(
             alpha2="GH",
@@ -869,6 +1040,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Ghana",
             common_name=None,
             dial_code="+233",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="GI",
@@ -879,6 +1052,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+350",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="GN",
@@ -889,6 +1064,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Guinea",
             common_name=None,
             dial_code="+224",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="GP",
@@ -899,6 +1076,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+590",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="GM",
@@ -909,6 +1088,8 @@ def _get_countries() -> Countries:
             official_name="Republic of the Gambia",
             common_name=None,
             dial_code="+220",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="GW",
@@ -919,6 +1100,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Guinea-Bissau",
             common_name=None,
             dial_code="+245",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="GQ",
@@ -929,6 +1112,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Equatorial Guinea",
             common_name=None,
             dial_code="+240",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="GR",
@@ -939,6 +1124,8 @@ def _get_countries() -> Countries:
             official_name="Hellenic Republic",
             common_name=None,
             dial_code="+30",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=(3.0,),
         ),
         Country(
             alpha2="GD",
@@ -949,6 +1136,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="GL",
@@ -959,6 +1148,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+299",
+            standard_utc_offsets=(-4.0, -2.0, 0.0),
+            daylight_utc_offsets=(-3.0, -1.0),
         ),
         Country(
             alpha2="GT",
@@ -969,6 +1160,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Guatemala",
             common_name=None,
             dial_code="+502",
+            standard_utc_offsets=(-6.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="GF",
@@ -979,6 +1172,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+594",
+            standard_utc_offsets=(-3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="GU",
@@ -989,6 +1184,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(10.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="GY",
@@ -999,6 +1196,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Guyana",
             common_name=None,
             dial_code="+592",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="HK",
@@ -1009,6 +1208,8 @@ def _get_countries() -> Countries:
             official_name="Hong Kong Special Administrative Region of China",
             common_name=None,
             dial_code="+852",
+            standard_utc_offsets=(8.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="HM",
@@ -1019,6 +1220,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code=None,
+            standard_utc_offsets=None,
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="HN",
@@ -1029,6 +1232,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Honduras",
             common_name=None,
             dial_code="+504",
+            standard_utc_offsets=(-6.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="HR",
@@ -1039,6 +1244,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Croatia",
             common_name=None,
             dial_code="+385",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="HT",
@@ -1049,6 +1256,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Haiti",
             common_name=None,
             dial_code="+509",
+            standard_utc_offsets=(-5.0,),
+            daylight_utc_offsets=(-4.0,),
         ),
         Country(
             alpha2="HU",
@@ -1059,6 +1268,8 @@ def _get_countries() -> Countries:
             official_name="Hungary",
             common_name=None,
             dial_code="+36",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="ID",
@@ -1069,6 +1280,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Indonesia",
             common_name=None,
             dial_code="+62",
+            standard_utc_offsets=(7.0, 8.0, 9.0),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="IM",
@@ -1079,6 +1292,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+44",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=(1.0,),
         ),
         Country(
             alpha2="IN",
@@ -1089,6 +1304,8 @@ def _get_countries() -> Countries:
             official_name="Republic of India",
             common_name=None,
             dial_code="+91",
+            standard_utc_offsets=(5.5,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="IO",
@@ -1099,6 +1316,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+246",
+            standard_utc_offsets=(6.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="IE",
@@ -1109,6 +1328,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+353",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=(1.0,),
         ),
         Country(
             alpha2="IR",
@@ -1119,6 +1340,8 @@ def _get_countries() -> Countries:
             official_name="Islamic Republic of Iran",
             common_name="Iran",
             dial_code="+98",
+            standard_utc_offsets=(3.5,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="IQ",
@@ -1129,6 +1352,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Iraq",
             common_name=None,
             dial_code="+964",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="IS",
@@ -1139,6 +1364,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Iceland",
             common_name=None,
             dial_code="+354",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="IL",
@@ -1149,6 +1376,8 @@ def _get_countries() -> Countries:
             official_name="State of Israel",
             common_name=None,
             dial_code="+972",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=(3.0,),
         ),
         Country(
             alpha2="IT",
@@ -1159,6 +1388,8 @@ def _get_countries() -> Countries:
             official_name="Italian Republic",
             common_name=None,
             dial_code="+39",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="JM",
@@ -1169,6 +1400,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-5.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="JE",
@@ -1179,6 +1412,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+44",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=(1.0,),
         ),
         Country(
             alpha2="JO",
@@ -1189,6 +1424,8 @@ def _get_countries() -> Countries:
             official_name="Hashemite Kingdom of Jordan",
             common_name=None,
             dial_code="+962",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="JP",
@@ -1199,6 +1436,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+81",
+            standard_utc_offsets=(9.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="KZ",
@@ -1209,6 +1448,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Kazakhstan",
             common_name=None,
             dial_code="+7",
+            standard_utc_offsets=(5.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="KE",
@@ -1219,6 +1460,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Kenya",
             common_name=None,
             dial_code="+254",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="KG",
@@ -1229,6 +1472,8 @@ def _get_countries() -> Countries:
             official_name="Kyrgyz Republic",
             common_name=None,
             dial_code="+996",
+            standard_utc_offsets=(6.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="KH",
@@ -1239,6 +1484,8 @@ def _get_countries() -> Countries:
             official_name="Kingdom of Cambodia",
             common_name=None,
             dial_code="+855",
+            standard_utc_offsets=(7.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="KI",
@@ -1249,6 +1496,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Kiribati",
             common_name=None,
             dial_code="+686",
+            standard_utc_offsets=(12.0, 13.0, 14.0),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="KN",
@@ -1259,6 +1508,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="KR",
@@ -1269,6 +1520,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name="South Korea",
             dial_code="+82",
+            standard_utc_offsets=(9.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="KW",
@@ -1279,6 +1532,8 @@ def _get_countries() -> Countries:
             official_name="State of Kuwait",
             common_name=None,
             dial_code="+965",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="LA",
@@ -1289,6 +1544,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name="Laos",
             dial_code="+856",
+            standard_utc_offsets=(7.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="LB",
@@ -1299,6 +1556,8 @@ def _get_countries() -> Countries:
             official_name="Lebanese Republic",
             common_name=None,
             dial_code="+961",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=(3.0,),
         ),
         Country(
             alpha2="LR",
@@ -1309,6 +1568,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Liberia",
             common_name=None,
             dial_code="+231",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="LY",
@@ -1319,6 +1580,8 @@ def _get_countries() -> Countries:
             official_name="Libya",
             common_name=None,
             dial_code="+218",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="LC",
@@ -1329,6 +1592,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="LI",
@@ -1339,6 +1604,8 @@ def _get_countries() -> Countries:
             official_name="Principality of Liechtenstein",
             common_name=None,
             dial_code="+423",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="LK",
@@ -1349,6 +1616,8 @@ def _get_countries() -> Countries:
             official_name="Democratic Socialist Republic of Sri Lanka",
             common_name=None,
             dial_code="+94",
+            standard_utc_offsets=(5.5,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="LS",
@@ -1359,6 +1628,8 @@ def _get_countries() -> Countries:
             official_name="Kingdom of Lesotho",
             common_name=None,
             dial_code="+266",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="LT",
@@ -1369,6 +1640,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Lithuania",
             common_name=None,
             dial_code="+370",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=(3.0,),
         ),
         Country(
             alpha2="LU",
@@ -1379,6 +1652,8 @@ def _get_countries() -> Countries:
             official_name="Grand Duchy of Luxembourg",
             common_name=None,
             dial_code="+352",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="LV",
@@ -1389,6 +1664,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Latvia",
             common_name=None,
             dial_code="+371",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=(3.0,),
         ),
         Country(
             alpha2="MO",
@@ -1399,6 +1676,8 @@ def _get_countries() -> Countries:
             official_name="Macao Special Administrative Region of China",
             common_name=None,
             dial_code="+853",
+            standard_utc_offsets=(8.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="MF",
@@ -1409,6 +1688,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+590",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="MA",
@@ -1419,6 +1700,8 @@ def _get_countries() -> Countries:
             official_name="Kingdom of Morocco",
             common_name=None,
             dial_code="+212",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=(1.0,),
         ),
         Country(
             alpha2="MC",
@@ -1429,6 +1712,8 @@ def _get_countries() -> Countries:
             official_name="Principality of Monaco",
             common_name=None,
             dial_code="+377",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="MD",
@@ -1439,6 +1724,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Moldova",
             common_name="Moldova",
             dial_code="+373",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=(3.0,),
         ),
         Country(
             alpha2="MG",
@@ -1449,6 +1736,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Madagascar",
             common_name=None,
             dial_code="+261",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="MV",
@@ -1459,6 +1748,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Maldives",
             common_name=None,
             dial_code="+960",
+            standard_utc_offsets=(5.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="MX",
@@ -1469,6 +1760,8 @@ def _get_countries() -> Countries:
             official_name="United Mexican States",
             common_name=None,
             dial_code="+52",
+            standard_utc_offsets=(-8.0, -7.0, -6.0, -5.0),
+            daylight_utc_offsets=(-7.0, -6.0, -5.0),
         ),
         Country(
             alpha2="MH",
@@ -1479,6 +1772,8 @@ def _get_countries() -> Countries:
             official_name="Republic of the Marshall Islands",
             common_name=None,
             dial_code="+692",
+            standard_utc_offsets=(12.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="MK",
@@ -1489,6 +1784,8 @@ def _get_countries() -> Countries:
             official_name="Republic of North Macedonia",
             common_name=None,
             dial_code="+389",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="ML",
@@ -1499,6 +1796,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Mali",
             common_name=None,
             dial_code="+223",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="MT",
@@ -1509,6 +1808,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Malta",
             common_name=None,
             dial_code="+356",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="MM",
@@ -1519,6 +1820,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Myanmar",
             common_name=None,
             dial_code="+95",
+            standard_utc_offsets=(6.5,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="ME",
@@ -1529,6 +1832,8 @@ def _get_countries() -> Countries:
             official_name="Montenegro",
             common_name=None,
             dial_code="+382",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="MN",
@@ -1539,6 +1844,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+976",
+            standard_utc_offsets=(7.0, 8.0),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="MP",
@@ -1549,6 +1856,8 @@ def _get_countries() -> Countries:
             official_name="Commonwealth of the Northern Mariana Islands",
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(10.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="MZ",
@@ -1559,6 +1868,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Mozambique",
             common_name=None,
             dial_code="+258",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="MR",
@@ -1569,6 +1880,8 @@ def _get_countries() -> Countries:
             official_name="Islamic Republic of Mauritania",
             common_name=None,
             dial_code="+222",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="MS",
@@ -1579,6 +1892,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="MQ",
@@ -1589,6 +1904,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+596",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="MU",
@@ -1599,6 +1916,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Mauritius",
             common_name=None,
             dial_code="+230",
+            standard_utc_offsets=(4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="MW",
@@ -1609,6 +1928,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Malawi",
             common_name=None,
             dial_code="+265",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="MY",
@@ -1619,6 +1940,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+60",
+            standard_utc_offsets=(8.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="YT",
@@ -1629,6 +1952,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+262",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="NA",
@@ -1639,6 +1964,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Namibia",
             common_name=None,
             dial_code="+264",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="NC",
@@ -1649,6 +1976,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+687",
+            standard_utc_offsets=(11.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="NE",
@@ -1659,6 +1988,8 @@ def _get_countries() -> Countries:
             official_name="Republic of the Niger",
             common_name=None,
             dial_code="+227",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="NF",
@@ -1669,6 +2000,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+672",
+            standard_utc_offsets=(11.0,),
+            daylight_utc_offsets=(12.0,),
         ),
         Country(
             alpha2="NG",
@@ -1679,6 +2012,8 @@ def _get_countries() -> Countries:
             official_name="Federal Republic of Nigeria",
             common_name=None,
             dial_code="+234",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="NI",
@@ -1689,6 +2024,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Nicaragua",
             common_name=None,
             dial_code="+505",
+            standard_utc_offsets=(-6.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="NU",
@@ -1699,6 +2036,8 @@ def _get_countries() -> Countries:
             official_name="Niue",
             common_name=None,
             dial_code="+683",
+            standard_utc_offsets=(-11.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="NL",
@@ -1709,6 +2048,8 @@ def _get_countries() -> Countries:
             official_name="Kingdom of the Netherlands",
             common_name=None,
             dial_code="+31",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="NO",
@@ -1719,6 +2060,8 @@ def _get_countries() -> Countries:
             official_name="Kingdom of Norway",
             common_name=None,
             dial_code="+47",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="NP",
@@ -1729,6 +2072,8 @@ def _get_countries() -> Countries:
             official_name="Federal Democratic Republic of Nepal",
             common_name=None,
             dial_code="+977",
+            standard_utc_offsets=(5.75,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="NR",
@@ -1739,6 +2084,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Nauru",
             common_name=None,
             dial_code="+674",
+            standard_utc_offsets=(12.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="NZ",
@@ -1749,6 +2096,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+64",
+            standard_utc_offsets=(12.0, 12.75),
+            daylight_utc_offsets=(13.0, 13.75),
         ),
         Country(
             alpha2="OM",
@@ -1759,6 +2108,8 @@ def _get_countries() -> Countries:
             official_name="Sultanate of Oman",
             common_name=None,
             dial_code="+968",
+            standard_utc_offsets=(4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="PK",
@@ -1769,6 +2120,8 @@ def _get_countries() -> Countries:
             official_name="Islamic Republic of Pakistan",
             common_name=None,
             dial_code="+92",
+            standard_utc_offsets=(5.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="PA",
@@ -1779,6 +2132,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Panama",
             common_name=None,
             dial_code="+507",
+            standard_utc_offsets=(-5.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="PN",
@@ -1789,6 +2144,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+870",
+            standard_utc_offsets=(-8.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="PE",
@@ -1799,6 +2156,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Peru",
             common_name=None,
             dial_code="+51",
+            standard_utc_offsets=(-5.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="PH",
@@ -1809,6 +2168,8 @@ def _get_countries() -> Countries:
             official_name="Republic of the Philippines",
             common_name=None,
             dial_code="+63",
+            standard_utc_offsets=(8.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="PW",
@@ -1819,6 +2180,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Palau",
             common_name=None,
             dial_code="+680",
+            standard_utc_offsets=(9.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="PG",
@@ -1829,6 +2192,8 @@ def _get_countries() -> Countries:
             official_name="Independent State of Papua New Guinea",
             common_name=None,
             dial_code="+675",
+            standard_utc_offsets=(10.0, 11.0),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="PL",
@@ -1839,6 +2204,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Poland",
             common_name=None,
             dial_code="+48",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="PR",
@@ -1849,6 +2216,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="KP",
@@ -1859,6 +2228,8 @@ def _get_countries() -> Countries:
             official_name="Democratic People's Republic of Korea",
             common_name="North Korea",
             dial_code="+850",
+            standard_utc_offsets=(9.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="PT",
@@ -1869,6 +2240,8 @@ def _get_countries() -> Countries:
             official_name="Portuguese Republic",
             common_name=None,
             dial_code="+351",
+            standard_utc_offsets=(-1.0, 0.0),
+            daylight_utc_offsets=(0.0, 1.0),
         ),
         Country(
             alpha2="PY",
@@ -1879,6 +2252,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Paraguay",
             common_name=None,
             dial_code="+595",
+            standard_utc_offsets=(-3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="PS",
@@ -1889,6 +2264,8 @@ def _get_countries() -> Countries:
             official_name="the State of Palestine",
             common_name=None,
             dial_code="+970",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=(3.0,),
         ),
         Country(
             alpha2="PF",
@@ -1899,6 +2276,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+689",
+            standard_utc_offsets=(-10.0, -9.5, -9.0),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="QA",
@@ -1909,6 +2288,8 @@ def _get_countries() -> Countries:
             official_name="State of Qatar",
             common_name=None,
             dial_code="+974",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="RE",
@@ -1919,6 +2300,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+262",
+            standard_utc_offsets=(4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="RO",
@@ -1929,6 +2312,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+40",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=(3.0,),
         ),
         Country(
             alpha2="RU",
@@ -1939,6 +2324,20 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+7",
+            standard_utc_offsets=(
+                2.0,
+                3.0,
+                4.0,
+                5.0,
+                6.0,
+                7.0,
+                8.0,
+                9.0,
+                10.0,
+                11.0,
+                12.0,
+            ),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="RW",
@@ -1949,6 +2348,8 @@ def _get_countries() -> Countries:
             official_name="Rwandese Republic",
             common_name=None,
             dial_code="+250",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="SA",
@@ -1959,6 +2360,8 @@ def _get_countries() -> Countries:
             official_name="Kingdom of Saudi Arabia",
             common_name=None,
             dial_code="+966",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="SD",
@@ -1969,6 +2372,8 @@ def _get_countries() -> Countries:
             official_name="Republic of the Sudan",
             common_name=None,
             dial_code="+249",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="SN",
@@ -1979,6 +2384,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Senegal",
             common_name=None,
             dial_code="+221",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="SG",
@@ -1989,6 +2396,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Singapore",
             common_name=None,
             dial_code="+65",
+            standard_utc_offsets=(8.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="GS",
@@ -1999,6 +2408,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code=None,
+            standard_utc_offsets=(-2.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="SH",
@@ -2009,6 +2420,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+290",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="SJ",
@@ -2019,6 +2432,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+47",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="SB",
@@ -2029,6 +2444,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+677",
+            standard_utc_offsets=(11.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="SL",
@@ -2039,6 +2456,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Sierra Leone",
             common_name=None,
             dial_code="+232",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="SV",
@@ -2049,6 +2468,8 @@ def _get_countries() -> Countries:
             official_name="Republic of El Salvador",
             common_name=None,
             dial_code="+503",
+            standard_utc_offsets=(-6.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="SM",
@@ -2059,6 +2480,8 @@ def _get_countries() -> Countries:
             official_name="Republic of San Marino",
             common_name=None,
             dial_code="+378",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="SO",
@@ -2069,6 +2492,8 @@ def _get_countries() -> Countries:
             official_name="Federal Republic of Somalia",
             common_name=None,
             dial_code="+252",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="PM",
@@ -2079,6 +2504,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+508",
+            standard_utc_offsets=(-3.0,),
+            daylight_utc_offsets=(-2.0,),
         ),
         Country(
             alpha2="RS",
@@ -2089,6 +2516,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Serbia",
             common_name=None,
             dial_code="+381",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="SS",
@@ -2099,6 +2528,8 @@ def _get_countries() -> Countries:
             official_name="Republic of South Sudan",
             common_name=None,
             dial_code="+211",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="ST",
@@ -2109,6 +2540,8 @@ def _get_countries() -> Countries:
             official_name="Democratic Republic of Sao Tome and Principe",
             common_name=None,
             dial_code="+239",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="SR",
@@ -2119,6 +2552,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Suriname",
             common_name=None,
             dial_code="+597",
+            standard_utc_offsets=(-3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="SK",
@@ -2129,6 +2564,8 @@ def _get_countries() -> Countries:
             official_name="Slovak Republic",
             common_name=None,
             dial_code="+421",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="SI",
@@ -2139,6 +2576,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Slovenia",
             common_name=None,
             dial_code="+386",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="SE",
@@ -2149,6 +2588,8 @@ def _get_countries() -> Countries:
             official_name="Kingdom of Sweden",
             common_name=None,
             dial_code="+46",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="SZ",
@@ -2159,6 +2600,8 @@ def _get_countries() -> Countries:
             official_name="Kingdom of Eswatini",
             common_name=None,
             dial_code="+268",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="SX",
@@ -2169,6 +2612,8 @@ def _get_countries() -> Countries:
             official_name="Sint Maarten (Dutch part)",
             common_name=None,
             dial_code="+599",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="SC",
@@ -2179,6 +2624,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Seychelles",
             common_name=None,
             dial_code="+248",
+            standard_utc_offsets=(4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="SY",
@@ -2189,6 +2636,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name="Syria",
             dial_code="+963",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="TC",
@@ -2199,6 +2648,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-5.0,),
+            daylight_utc_offsets=(-4.0,),
         ),
         Country(
             alpha2="TD",
@@ -2209,6 +2660,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Chad",
             common_name=None,
             dial_code="+235",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="TG",
@@ -2219,6 +2672,8 @@ def _get_countries() -> Countries:
             official_name="Togolese Republic",
             common_name=None,
             dial_code="+228",
+            standard_utc_offsets=(0.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="TH",
@@ -2229,6 +2684,8 @@ def _get_countries() -> Countries:
             official_name="Kingdom of Thailand",
             common_name=None,
             dial_code="+66",
+            standard_utc_offsets=(7.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="TJ",
@@ -2239,6 +2696,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Tajikistan",
             common_name=None,
             dial_code="+992",
+            standard_utc_offsets=(5.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="TK",
@@ -2249,6 +2708,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+690",
+            standard_utc_offsets=(13.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="TM",
@@ -2259,6 +2720,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+993",
+            standard_utc_offsets=(5.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="TL",
@@ -2269,6 +2732,8 @@ def _get_countries() -> Countries:
             official_name="Democratic Republic of Timor-Leste",
             common_name=None,
             dial_code="+670",
+            standard_utc_offsets=(9.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="TO",
@@ -2279,6 +2744,8 @@ def _get_countries() -> Countries:
             official_name="Kingdom of Tonga",
             common_name=None,
             dial_code="+676",
+            standard_utc_offsets=(13.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="TT",
@@ -2289,6 +2756,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Trinidad and Tobago",
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="TN",
@@ -2299,6 +2768,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Tunisia",
             common_name=None,
             dial_code="+216",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="TR",
@@ -2309,6 +2780,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Türkiye",
             common_name=None,
             dial_code="+90",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="TV",
@@ -2319,6 +2792,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+688",
+            standard_utc_offsets=(12.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="TW",
@@ -2329,6 +2804,8 @@ def _get_countries() -> Countries:
             official_name="Taiwan, Province of China",
             common_name="Taiwan",
             dial_code="+886",
+            standard_utc_offsets=(8.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="TZ",
@@ -2339,6 +2816,8 @@ def _get_countries() -> Countries:
             official_name="United Republic of Tanzania",
             common_name="Tanzania",
             dial_code="+255",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="UG",
@@ -2349,6 +2828,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Uganda",
             common_name=None,
             dial_code="+256",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="UA",
@@ -2359,6 +2840,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+380",
+            standard_utc_offsets=(2.0, 3.0),
+            daylight_utc_offsets=(3.0,),
         ),
         Country(
             alpha2="UM",
@@ -2369,6 +2852,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-11.0, 12.0),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="UY",
@@ -2379,6 +2864,8 @@ def _get_countries() -> Countries:
             official_name="Eastern Republic of Uruguay",
             common_name=None,
             dial_code="+598",
+            standard_utc_offsets=(-3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="US",
@@ -2389,6 +2876,8 @@ def _get_countries() -> Countries:
             official_name="United States of America",
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-10.0, -9.0, -8.0, -7.0, -6.0, -5.0),
+            daylight_utc_offsets=(-9.0, -8.0, -7.0, -6.0, -5.0, -4.0),
         ),
         Country(
             alpha2="UZ",
@@ -2399,6 +2888,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Uzbekistan",
             common_name=None,
             dial_code="+998",
+            standard_utc_offsets=(5.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="VA",
@@ -2409,6 +2900,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+379",
+            standard_utc_offsets=(1.0,),
+            daylight_utc_offsets=(2.0,),
         ),
         Country(
             alpha2="VC",
@@ -2419,6 +2912,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="VE",
@@ -2429,6 +2924,8 @@ def _get_countries() -> Countries:
             official_name="Bolivarian Republic of Venezuela",
             common_name="Venezuela",
             dial_code="+58",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="VG",
@@ -2439,6 +2936,8 @@ def _get_countries() -> Countries:
             official_name="British Virgin Islands",
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="VI",
@@ -2449,6 +2948,8 @@ def _get_countries() -> Countries:
             official_name="Virgin Islands of the United States",
             common_name=None,
             dial_code="+1",
+            standard_utc_offsets=(-4.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="VN",
@@ -2459,6 +2960,8 @@ def _get_countries() -> Countries:
             official_name="Socialist Republic of Viet Nam",
             common_name="Vietnam",
             dial_code="+84",
+            standard_utc_offsets=(7.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="VU",
@@ -2469,6 +2972,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Vanuatu",
             common_name=None,
             dial_code="+678",
+            standard_utc_offsets=(11.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="WF",
@@ -2479,6 +2984,8 @@ def _get_countries() -> Countries:
             official_name=None,
             common_name=None,
             dial_code="+681",
+            standard_utc_offsets=(12.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="WS",
@@ -2489,6 +2996,8 @@ def _get_countries() -> Countries:
             official_name="Independent State of Samoa",
             common_name=None,
             dial_code="+685",
+            standard_utc_offsets=(13.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="YE",
@@ -2499,6 +3008,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Yemen",
             common_name=None,
             dial_code="+967",
+            standard_utc_offsets=(3.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="ZA",
@@ -2509,6 +3020,8 @@ def _get_countries() -> Countries:
             official_name="Republic of South Africa",
             common_name=None,
             dial_code="+27",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="ZM",
@@ -2519,6 +3032,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Zambia",
             common_name=None,
             dial_code="+260",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=None,
         ),
         Country(
             alpha2="ZW",
@@ -2529,5 +3044,8 @@ def _get_countries() -> Countries:
             official_name="Republic of Zimbabwe",
             common_name=None,
             dial_code="+263",
+            standard_utc_offsets=(2.0,),
+            daylight_utc_offsets=None,
         ),
     )
+    return countries

@@ -49,18 +49,29 @@ def test_lookup_command_prints_text(runner: CliRunner) -> None:
 
     assert result.exit_code == 0
     assert "#" not in result.stdout
-    assert "Alpha-2" in result.stdout
-    assert "Alpha-3" in result.stdout
-    assert "Numeric" in result.stdout
-    assert "Dial Code" in result.stdout
-    assert "Continent" in result.stdout
-    assert "Country" in result.stdout
+    headers = _table_headers(result.stdout)
+    assert "Alpha-2" in headers
+    assert "Alpha-3" in headers
+    assert "Numeric" in headers
+    assert "Dial Code" in headers
+    assert "Standard UTC Offset" in headers
+    assert "Daylight UTC Offset" in headers
+    assert "Continent" in headers
+    assert "Country" in headers
     assert "GB" in result.stdout
     assert "GBR" in result.stdout
     assert "826" in result.stdout
     assert "+44" in result.stdout
+    assert _offset_cell(result.stdout, "GB") == "0"
+    assert _offset_cell(result.stdout, "GB", daylight=True) == "+1"
     assert "Europe" in result.stdout
-    assert "United Kingdom" in result.stdout
+    assert _table_cell(result.stdout, "GB", column_index=8) == "United Kingdom"
+    assert (
+        headers.index("Dial Code")
+        < headers.index("Standard UTC Offset")
+        < headers.index("Daylight UTC Offset")
+        < headers.index("Continent")
+    )
 
 
 def test_lookup_displays_common_name(runner: CliRunner) -> None:
@@ -78,12 +89,33 @@ def test_lookup_shows_dimmed_null_for_missing_dial_code(runner: CliRunner) -> No
     assert "NULL" in result.stdout
 
 
+def test_lookup_shows_null_for_missing_offsets(runner: CliRunner) -> None:
+    result = runner.invoke(app, ["lookup", "BV"])
+
+    assert result.exit_code == 0
+    assert "Standard UTC Offset" in _table_headers(result.stdout)
+    assert _offset_cell(result.stdout, "BV") == "NULL"
+    assert _offset_cell(result.stdout, "BV", daylight=True) == "NULL"
+
+
+def test_lookup_text_preserves_fractional_offsets(runner: CliRunner) -> None:
+    india = runner.invoke(app, ["lookup", "IN"])
+    nepal = runner.invoke(app, ["lookup", "NP"])
+
+    assert india.exit_code == 0
+    assert nepal.exit_code == 0
+    assert _offset_cell(india.stdout, "IN") == "+5.5"
+    assert _offset_cell(india.stdout, "IN", daylight=True) == "NULL"
+    assert _offset_cell(nepal.stdout, "NP") == "+5.75"
+    assert _offset_cell(nepal.stdout, "NP", daylight=True) == "NULL"
+
+
 def test_lookup_command_accepts_fuzzy_country_name(runner: CliRunner) -> None:
     result = runner.invoke(app, ["lookup", "Untied States"])
 
     assert result.exit_code == 0
     assert "US" in result.stdout
-    assert "Similarity" in result.stdout
+    assert "Similarity" in _table_headers(result.stdout)
     assert "92.3%" in result.stdout
     assert "Showing only the top 5 matches." in result.stdout
 
@@ -92,7 +124,7 @@ def test_fuzzy_lookup_displays_combined_similarity(runner: CliRunner) -> None:
     result = runner.invoke(app, ["lookup", "Untied", "--limit", "3"])
 
     assert result.exit_code == 0
-    assert "Similarity" in result.stdout
+    assert "Similarity" in _table_headers(result.stdout)
     assert "Word score" not in result.stdout
     assert "60.9%" in result.stdout
     assert "59.5%" in result.stdout
@@ -197,6 +229,9 @@ def test_lookup_command_prints_json(runner: CliRunner) -> None:
     assert country["alpha3"] == "JPN"
     assert country["numeric"] == "392"
     assert country["dial_code"] == "+81"
+    assert country["standard_utc_offsets"] == [9.0]
+    assert country["daylight_utc_offsets"] is None
+    assert "utc_offsets" not in country
     assert country["continent"] == "Asia"
 
 
@@ -249,15 +284,23 @@ def test_list_text_is_alpha2_sorted_and_numbered(runner: CliRunner) -> None:
     result = runner.invoke(app, ["list"])
 
     assert result.exit_code == 0
-    assert "Alpha-2" in result.stdout
-    assert "Alpha-3" in result.stdout
-    assert "Numeric" in result.stdout
-    assert "Dial Code" in result.stdout
-    assert "Continent" in result.stdout
-    assert "Country" in result.stdout
+    headers = _table_headers(result.stdout)
+    assert "Alpha-2" in headers
+    assert "Alpha-3" in headers
+    assert "Numeric" in headers
+    assert "Dial Code" in headers
+    assert "Standard UTC Offset" in headers
+    assert "Daylight UTC Offset" in headers
+    assert "Continent" in headers
+    assert "Country" in headers
     assert "Europe" in result.stdout
     assert "Andorra" in result.stdout
-    assert "Afghanistan" in result.stdout
+    assert (
+        "".join(
+            _table_cell(result.stdout, "AF", column_index=9, alpha2_column=2).split()
+        )
+        == "Afghanistan"
+    )
     assert "Zimbabwe" in result.stdout
     assert (
         result.stdout.index("AD")
@@ -265,6 +308,12 @@ def test_list_text_is_alpha2_sorted_and_numbered(runner: CliRunner) -> None:
         < result.stdout.index("AF")
     )
     assert "249" in result.stdout
+    assert (
+        headers.index("Dial Code")
+        < headers.index("Standard UTC Offset")
+        < headers.index("Daylight UTC Offset")
+        < headers.index("Continent")
+    )
 
 
 def test_list_shows_null_for_missing_dial_code(runner: CliRunner) -> None:
@@ -273,6 +322,53 @@ def test_list_shows_null_for_missing_dial_code(runner: CliRunner) -> None:
     assert result.exit_code == 0
     antarctica_row = next(line for line in result.stdout.splitlines() if "AQ" in line)
     assert "NULL" in antarctica_row
+    assert _offset_cell(result.stdout, "BV", list_mode=True) == "NULL"
+    assert _offset_cell(result.stdout, "BV", list_mode=True, daylight=True) == "NULL"
+
+
+def test_list_text_shows_sorted_offsets_with_positive_signs(
+    runner: CliRunner,
+) -> None:
+    result = runner.invoke(app, ["list"])
+
+    assert result.exit_code == 0
+    assert _offset_cell(result.stdout, "AU", list_mode=True) == (
+        "+8, +8.75, +9.5, +10, +10.5"
+    )
+    assert _offset_cell(result.stdout, "AU", list_mode=True, daylight=True) == (
+        "+10.5, +11"
+    )
+    assert _offset_cell(result.stdout, "GB", list_mode=True) == "0"
+    assert _offset_cell(result.stdout, "GB", list_mode=True, daylight=True) == "+1"
+    assert _offset_cell(result.stdout, "US", list_mode=True) == (
+        "-10, -9, -8, -7, -6, -5"
+    )
+    assert _offset_cell(result.stdout, "US", list_mode=True, daylight=True) == (
+        "-9, -8, -7, -6, -5, -4"
+    )
+
+
+def test_list_json_includes_numeric_offsets_and_nulls(runner: CliRunner) -> None:
+    result = runner.invoke(app, ["list", "--format", "json"])
+
+    assert result.exit_code == 0
+    countries = {country["alpha2"]: country for country in json.loads(result.stdout)}
+    assert countries["GB"]["standard_utc_offsets"] == [0.0]
+    assert countries["GB"]["daylight_utc_offsets"] == [1.0]
+    assert countries["AU"]["standard_utc_offsets"] == [
+        8.0,
+        8.75,
+        9.5,
+        10.0,
+        10.5,
+    ]
+    assert countries["AU"]["daylight_utc_offsets"] == [10.5, 11.0]
+    assert countries["IN"]["standard_utc_offsets"] == [5.5]
+    assert countries["IN"]["daylight_utc_offsets"] is None
+    assert countries["NP"]["standard_utc_offsets"] == [5.75]
+    assert countries["NP"]["daylight_utc_offsets"] is None
+    assert countries["BV"]["standard_utc_offsets"] is None
+    assert countries["BV"]["daylight_utc_offsets"] is None
 
 
 def test_list_displays_common_name(runner: CliRunner) -> None:
@@ -282,3 +378,66 @@ def test_list_displays_common_name(runner: CliRunner) -> None:
     taiwan_row = next(line for line in result.stdout.splitlines() if "TW" in line)
     assert "Taiwan" in taiwan_row
     assert "Province of China" not in taiwan_row
+
+
+def _table_headers(output: str) -> tuple[str, ...]:
+    """Reassemble Rich headers that wrap across multiple header rows."""
+    rows = [line.split("┃") for line in output.splitlines() if line.startswith("┃")]
+    return tuple(
+        " ".join(filter(None, (row[index].strip() for row in rows)))
+        for index in range(1, len(rows[0]) - 1)
+    )
+
+
+def _offset_cell(
+    output: str,
+    alpha2: str,
+    *,
+    list_mode: bool = False,
+    daylight: bool = False,
+) -> str:
+    """Return a rendered offset cell, joining Rich's wrapped cell fragments."""
+    alpha2_index = 2 if list_mode else 1
+    timezone_index = (7 if daylight else 6) if list_mode else (6 if daylight else 5)
+    lines = output.splitlines()
+    start = next(
+        index
+        for index, line in enumerate(lines)
+        if line.startswith("│")
+        and len(cells := line.split("│")) > alpha2_index
+        and cells[alpha2_index].strip() == alpha2
+    )
+    fragments = []
+    for line_index in range(start, len(lines)):
+        line = lines[line_index]
+        if not line.startswith("│"):
+            break
+        cells = line.split("│")
+        if line_index > start and cells[alpha2_index].strip():
+            break
+        fragments.append(cells[timezone_index].strip())
+    return " ".join(
+        fragment
+        for index, fragment in enumerate(fragments)
+        if index == 0 or fragments[index - 1].endswith(",")
+    ).replace(" ,", ",")
+
+
+def _table_cell(
+    output: str, alpha2: str, *, column_index: int, alpha2_column: int = 1
+) -> str:
+    """Return a rendered cell, joining its wrapped fragments with spaces."""
+    cells_by_line = [line.split("│") for line in output.splitlines()]
+    start = next(
+        index
+        for index, cells in enumerate(cells_by_line)
+        if len(cells) > alpha2_column and cells[alpha2_column].strip() == alpha2
+    )
+    fragments = []
+    for cells in cells_by_line[start:]:
+        if len(cells) <= column_index:
+            break
+        if fragments and cells[alpha2_column].strip():
+            break
+        fragments.append(cells[column_index].strip())
+    return " ".join(filter(None, fragments))

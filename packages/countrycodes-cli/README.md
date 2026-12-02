@@ -54,8 +54,13 @@ truncated, the CLI notes that it is showing only the top matches. JSON lookup
 output is a single record for one match or an array for multiple matches. The
 default list is rendered as a table sorted by alpha-2 code, with a row number,
 and JSON list output is an unnumbered array. Text tables show a country's
-common name when available, falling back to its source name. Country records
-include the international dial code when available. Fuzzy text lookup tables
+common name when available, falling back to its source name. The tables include
+the international dial code and separate Standard UTC Offset and Daylight UTC
+Offset columns. Each shows distinct numeric-hour offsets across mapped regions,
+sorted numerically. For example, standard offsets can be `-7, -6`, while
+daylight offsets can be `+5.5, +5.75`. Positive offsets include a plus sign;
+zero is shown as `0`. Countries without daylight saving—or without source
+offset data—display `NULL` in the daylight column. Fuzzy text lookup tables
 include a combined word-level and full displayed-name similarity percentage
 for each result. Fuzzy matching uses transposition-aware edit-distance scoring.
 Country name data is retained as provided by its source; inclusion does not
@@ -71,5 +76,6 @@ countrycodes --help
 
 The CLI code is licensed under BSD 3-Clause. The separately distributed
 `countrycodes` library includes ISO registry data under LGPL-2.1-or-later and
-continent assignments from GeoNames under CC BY 4.0; installing the CLI
-installs that library as a dependency.
+continent assignments, dial codes, and standard and daylight-saving UTC
+offsets from GeoNames under CC BY 4.0; installing the CLI installs that library
+as a dependency.

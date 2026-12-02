@@ -96,8 +96,10 @@ def lookup(
         table.add_column("Alpha-3")
         table.add_column("Numeric")
         table.add_column("Dial Code")
-        table.add_column("Continent")
-        table.add_column("Country")
+        table.add_column("Standard UTC Offset", overflow="fold", max_width=18)
+        table.add_column("Daylight UTC Offset", overflow="fold", max_width=18)
+        table.add_column("Continent", overflow="fold", max_width=11, min_width=9)
+        table.add_column("Country", overflow="fold")
         if is_fuzzy_lookup:
             table.add_column("Similarity", justify="right", no_wrap=True)
         for country in countries:
@@ -106,6 +108,12 @@ def lookup(
                 country.alpha3,
                 country.numeric,
                 country.dial_code or "[dim]NULL[/dim]",
+                _format_utc_offsets(country.standard_utc_offsets)
+                if country.standard_utc_offsets is not None
+                else "[dim]NULL[/dim]",
+                _format_utc_offsets(country.daylight_utc_offsets)
+                if country.daylight_utc_offsets is not None
+                else "[dim]NULL[/dim]",
                 country.continent,
                 country.display_name,
             )
@@ -113,7 +121,7 @@ def lookup(
                 score = cc.country_name_similarity(query, country)
                 row += (f"{score:.1%}",)
             table.add_row(*row)
-        Console().print(table)
+        Console(width=140).print(table)
         if has_more_matches:
             Console().print(f"[dim]Showing only the top {limit} matches.[/dim]")
 
@@ -135,16 +143,16 @@ def list_countries(
             )
         )
     else:
-        table = Table(
-            "#",
-            "Alpha-2",
-            "Alpha-3",
-            "Numeric",
-            "Dial Code",
-            "Continent",
-            "Country",
-            show_lines=False,
-        )
+        table = Table(show_lines=False)
+        table.add_column("#")
+        table.add_column("Alpha-2")
+        table.add_column("Alpha-3")
+        table.add_column("Numeric")
+        table.add_column("Dial Code")
+        table.add_column("Standard UTC Offset", overflow="fold", max_width=18)
+        table.add_column("Daylight UTC Offset", overflow="fold", max_width=18)
+        table.add_column("Continent", overflow="fold", max_width=11, min_width=9)
+        table.add_column("Country", overflow="fold")
         for index, country in enumerate(countries, start=1):
             table.add_row(
                 str(index),
@@ -152,12 +160,23 @@ def list_countries(
                 country.alpha3,
                 country.numeric,
                 country.dial_code or "[dim]NULL[/dim]",
+                _format_utc_offsets(country.standard_utc_offsets)
+                if country.standard_utc_offsets is not None
+                else "[dim]NULL[/dim]",
+                _format_utc_offsets(country.daylight_utc_offsets)
+                if country.daylight_utc_offsets is not None
+                else "[dim]NULL[/dim]",
                 country.continent,
                 country.display_name,
             )
-        Console().print(table)
+        Console(width=140).print(table)
 
 
 def _normalize_query(value: str) -> str:
     """Return normalized text using the library's whitespace and case rules."""
     return " ".join(value.casefold().split())
+
+
+def _format_utc_offsets(offsets: tuple[float, ...]) -> str:
+    """Render UTC offsets in numeric hours, with an explicit positive sign."""
+    return ", ".join("0" if offset == 0 else f"{offset:+g}" for offset in offsets)

@@ -24,17 +24,52 @@ def test_lookup_by_each_code_format() -> None:
         name="United States",
         official_name="United States of America",
         dial_code="+1",
+        standard_utc_offsets=(-10.0, -9.0, -8.0, -7.0, -6.0, -5.0),
+        daylight_utc_offsets=(-9.0, -8.0, -7.0, -6.0, -5.0, -4.0),
     )
 
     assert cc.search_countries("US") == (expected,)
     assert cc.search_countries("usa") == (expected,)
     assert cc.search_countries(" 840 ") == (expected,)
+    assert expected.standard_utc_offsets is not None
     assert cc.search_countries("GB")[0].continent == "Europe"
     assert cc.search_countries("GB")[0].dial_code == "+44"
+    assert cc.search_countries("GB")[0].standard_utc_offsets == (0.0,)
+    assert cc.search_countries("GB")[0].daylight_utc_offsets == (1.0,)
+    assert cc.search_countries("US")[0].standard_utc_offsets == (
+        -10.0,
+        -9.0,
+        -8.0,
+        -7.0,
+        -6.0,
+        -5.0,
+    )
+    assert cc.search_countries("US")[0].daylight_utc_offsets == (
+        -9.0,
+        -8.0,
+        -7.0,
+        -6.0,
+        -5.0,
+        -4.0,
+    )
+    assert cc.search_countries("AU")[0].standard_utc_offsets == (
+        8.0,
+        8.75,
+        9.5,
+        10.0,
+        10.5,
+    )
+    assert cc.search_countries("AU")[0].daylight_utc_offsets == (10.5, 11.0)
+    assert cc.search_countries("IN")[0].standard_utc_offsets == (5.5,)
+    assert cc.search_countries("IN")[0].daylight_utc_offsets is None
+    assert cc.search_countries("NP")[0].standard_utc_offsets == (5.75,)
+    assert cc.search_countries("NP")[0].daylight_utc_offsets is None
     assert cc.search_countries("+46")[0].alpha2 == "SE"
     assert cc.search_countries("JP")[0].continent == "Asia"
     assert cc.search_countries("AQ")[0].continent == "Antarctica"
     assert cc.search_countries("AQ")[0].dial_code is None
+    assert cc.search_countries("BV")[0].standard_utc_offsets is None
+    assert cc.search_countries("BV")[0].daylight_utc_offsets is None
 
 
 def test_get_country_returns_unique_exact_matches_only() -> None:
@@ -169,6 +204,15 @@ def test_list_countries_returns_complete_sorted_registry() -> None:
     assert all(
         country.dial_code is None or country.dial_code.startswith("+")
         for country in countries
+    )
+    assert all(
+        offsets is None
+        or (offsets == tuple(sorted(offsets)) and len(offsets) == len(set(offsets)))
+        for country in countries
+        for offsets in (
+            country.standard_utc_offsets,
+            country.daylight_utc_offsets,
+        )
     )
 
 

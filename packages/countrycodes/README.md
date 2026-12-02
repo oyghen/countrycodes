@@ -10,8 +10,9 @@
 </div>
 
 `countrycodes` is a dependency-free Python library for looking up all 249
-ISO 3166-1 countries and territories, including continent assignments and
-international dial codes where available.
+ISO 3166-1 countries and territories, including continent assignments,
+international dial codes, and standard and daylight-saving UTC offsets where
+available.
 
 ## Installation
 
@@ -31,6 +32,10 @@ if united_states is not None:
     print(united_states.alpha3)  # USA
     print(united_states.numeric)  # 840
     print(united_states.dial_code)  # +1
+    print(united_states.standard_utc_offsets)  # tuple of standard numeric-hour offsets
+    print(
+        united_states.daylight_utc_offsets
+    )  # tuple of DST numeric-hour offsets, or None
 
 fuzzy_match = cc.search_countries("Untied States")[0]
 print(fuzzy_match.alpha2)  # US
@@ -53,6 +58,14 @@ surrounding or repeated whitespace. When there is no exact match,
 similarity is low. The similarity score combines word-level and full-name
 matches equally. Exact shared dial codes return every matching country from
 `search_countries`. `list_countries` returns records sorted by alpha-2 code.
+Each record's
+`standard_utc_offsets` is a sorted tuple of distinct numeric-hour offsets
+across the country's or territory's mapped regions, and
+`daylight_utc_offsets` contains the distinct offsets that differ from standard
+time. Either field is `None` when the source has no value; countries without
+daylight saving have `daylight_utc_offsets=None`. Fractional offsets are
+preserved (for example, India's `5.5` and Nepal's `5.75`). The data is bundled,
+so lookups work offline.
 `search_countries` returns a tuple of matches; use `limit` to cap the result
 count. An empty query returns an empty tuple. `dial_code` is the international
 country calling code, not a local area code, and is `None` when no code is
@@ -70,8 +83,9 @@ name when available, falling back to its source name.
 Continent assignments are from [GeoNames](https://www.geonames.org/), using
 GeoNames' single-continent mapping for each country or territory. The
 registry data is licensed under LGPL-2.1-or-later, continent assignments under
-CC BY 4.0, and dial codes are derived from GeoNames countryInfo.txt, also
-under CC BY 4.0. The library code is under BSD 3-Clause. See the
+CC BY 4.0, and dial codes plus standard and daylight-saving UTC offsets are
+derived from GeoNames data, also under CC BY 4.0. The library code is under
+BSD 3-Clause. See the
 [data notice](https://github.com/oyghen/countrycodes/blob/main/packages/countrycodes/LICENSES/iso-codes.NOTICE),
 [LGPL license text](https://github.com/oyghen/countrycodes/blob/main/packages/countrycodes/LICENSES/iso-codes.LGPL-2.1.txt),
 and [BSD license](https://github.com/oyghen/countrycodes/blob/main/packages/countrycodes/LICENSE).

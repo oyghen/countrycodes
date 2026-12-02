@@ -4,8 +4,8 @@ CountryCodes is a Python workspace with two separately published packages for
 ISO 3166-1 country and territory lookups:
 
 - [`countrycodes`](packages/countrycodes/README.md): dependency-free lookup
-  library with the bundled registry, continent assignments, and international
-  dial codes.
+  library with the bundled registry, continent assignments, international dial
+  codes, and separate standard and daylight-saving UTC offsets.
 - [`countrycodes-cli`](packages/countrycodes-cli/README.md): command-line
   interface built on the library.
 
@@ -46,6 +46,7 @@ publishes both packages to PyPI.
 ## Licensing
 
 The library code and CLI are BSD 3-Clause licensed. The bundled ISO registry
-data is LGPL-2.1-or-later, and the continent assignments are CC BY 4.0. See
+data is LGPL-2.1-or-later, and GeoNames-derived continent, dial-code, and
+standard and daylight-saving UTC-offset data is CC BY 4.0. See
 the [library README](packages/countrycodes/README.md) and
 [license files](packages/countrycodes/LICENSES/) for details.

@@ -11,7 +11,8 @@ The bundled Python registry is an adapted subset of the upstream ISO 3166-1
 records. It retains alpha-2, alpha-3, numeric, and name fields (including
 optional official and common names), renames the alpha code keys to the
 library's schema, and omits unrelated upstream fields. It also includes
-continent display names derived from the GeoNames data described below.
+continent display names and standard and daylight-saving UTC offset mappings
+derived from the GeoNames data described below.
 
 The registry data is licensed under the GNU Lesser General Public License,
 version 2.1 or (at your option) any later version. The license text is
@@ -21,6 +22,18 @@ licensed under the BSD 3-Clause License; see the repository's LICENSE.
 The continent assignments are derived from the Continent field in GeoNames
 countryInfo.txt, downloaded 2026-10-28:
 https://download.geonames.org/export/dump/countryInfo.txt
+
+The international dial codes are derived from the Phone field in GeoNames
+countryInfo.txt, downloaded 2026-10-29. They contain the country calling code,
+excluding any area-code portion supplied by GeoNames.
+
+The distinct standard numeric UTC offsets are derived from the CountryCode and
+"rawOffset (independant of DST)" fields in GeoNames timeZones.txt. Distinct
+daylight-saving offsets are derived from the "GMT offset 1. Jan 2026" and
+"DST offset 1. Jul 2026" fields when their values differ from rawOffset.
+Values are aggregated across each country's mapped regions and sorted
+numerically. The file was downloaded 2026-12-02:
+https://download.geonames.org/export/dump/timeZones.txt
 
 GeoNames data is licensed under the Creative Commons Attribution 4.0
 International License (CC BY 4.0):
