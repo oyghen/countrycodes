@@ -29,11 +29,11 @@ def test_library_name() -> None:
     assert countrycodes.__name__ == "countrycodes"
 
 
-def test_version_command_prints_library_version(runner: CliRunner) -> None:
+def test_version_command_prints_name_and_short_version(runner: CliRunner) -> None:
     result = runner.invoke(app, ["--version"])
 
     assert result.exit_code == 0
-    assert result.stdout.strip() == metadata.version("countrycodes")
+    assert result.stdout.strip() == f"countrycodes {metadata.version('countrycodes')}"
 
 
 def test_no_command_prints_help(runner: CliRunner) -> None:

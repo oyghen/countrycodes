@@ -66,9 +66,12 @@ for each result. Fuzzy matching uses transposition-aware edit-distance scoring.
 Country name data is retained as provided by its source; inclusion does not
 imply endorsement of any political position.
 
-See all options with:
+The version command prints the CLI name and installed `countrycodes` library
+version, for example `countrycodes 1.0.0`. See it and all available options
+with:
 
 ```console
+countrycodes --version
 countrycodes --help
 ```
 

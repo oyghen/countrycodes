@@ -19,7 +19,7 @@ def main(
     ] = False,
 ) -> None:
     if version:
-        typer.echo(cc.__version__)
+        typer.echo(f"{cc.__name__} {cc.__version__}")
         raise typer.Exit()
 
 
