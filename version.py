@@ -27,7 +27,7 @@ CLI_PYPROJECT = ROOT / "packages" / CLI_NAME / "pyproject.toml"
 
 
 class BumpType(StrEnum):
-    """Define the supported version bump types."""
+    """Supported version bump types."""
 
     major = auto()
     minor = auto()
@@ -45,49 +45,134 @@ def main(
         list[BumpType], typer.Option("--bump", help="Specify bump type.")
     ],
 ) -> None:
-    """Bump versions for a lockstep release.
+    """Bump versions for lockstep release.
 
-    Examples:
-        uv run version.py --bump minor
-        uv run version.py --bump minor --bump rc
-        uv run version.py --bump rc
-        uv run version.py --bump stable
+    Example:
+    $ uv run version.py --bump minor
+    $ uv run version.py --bump minor --bump rc
+    $ uv run version.py --bump rc
+    $ uv run version.py --bump stable
     """
     ensure_clean_worktree()
+    bumped_version = preview_versions(bump_types)
+    ensure_tag_available(bumped_version)
     bump_versions(bump_types)
-    bumped_version = project_version(ROOT_PYPROJECT)
-    check_versions(bumped_version)
-    update_dependency_pin(bumped_version)
+    version = project_version(ROOT_PYPROJECT)
+    check_versions(version)
+    update_dependency_pin(version)
     refresh_lockfile()
-    commit_bump(bumped_version)
-    tag_commit(bumped_version)
+    commit_bump(version)
+    tag_commit(version)
     typer.echo(pk.text.headline(typer.style("if successful", fg=typer.colors.YELLOW)))
-    typer.echo("git push && git push --tags")
+    typer.echo(f"git push --no-follow-tags origin HEAD && git push origin v{version}")
 
 
 def ensure_clean_worktree() -> None:
     """Prevent release automation from including unrelated changes."""
-    result = subprocess.run(
-        ["git", "status", "--porcelain"],
-        check=True,
+    result = run(
+        "git",
+        "status",
+        "--porcelain",
+        "--untracked-files=all",
         capture_output=True,
-        text=True,
-        cwd=ROOT,
     )
     if result.stdout.strip():
         raise RuntimeError("Version bumps require a clean Git working tree")
 
 
+def ensure_tag_available(version: str) -> None:
+    """Fail if the release tag already exists locally or on origin."""
+    tag = f"v{version}"
+    local_ref = f"refs/tags/{tag}"
+    local_result = run(
+        "git",
+        "show-ref",
+        "--exists",
+        local_ref,
+        check=False,
+        capture_output=True,
+    )
+
+    if local_result.returncode == 0:
+        raise RuntimeError(f"Release tag {tag} already exists locally")
+    if local_result.returncode != 2:
+        raise RuntimeError(
+            f"Could not check local release tag {tag}: "
+            f"git show-ref --exists exited with status {local_result.returncode}"
+            f"; stderr={local_result.stderr.strip()!r}"
+        )
+
+    remote_result = run(
+        "git",
+        "ls-remote",
+        "--exit-code",
+        "--tags",
+        "origin",
+        local_ref,
+        check=False,
+        capture_output=True,
+    )
+    if remote_result.returncode == 0:
+        remote_refs = {
+            line.partition("\t")[2] for line in remote_result.stdout.splitlines()
+        }
+        if local_ref in remote_refs:
+            raise RuntimeError(f"Release tag {tag} already exists on origin")
+        raise RuntimeError(
+            f"Could not verify remote release tag {tag}: "
+            "git ls-remote returned an unexpected ref"
+        )
+    if remote_result.returncode != 2:
+        raise RuntimeError(
+            f"Could not check remote release tag {tag} on origin: "
+            f"git ls-remote exited with status {remote_result.returncode}"
+        )
+
+
 def bump_versions(bumps: list[BumpType]) -> None:
-    """Bump the workspace root and package versions in one sequence."""
+    """Bump the workspace root and package versions in one uv-style sequence."""
     run(*uv_version_args(bumps))
     run(*uv_version_args(bumps, package=LIB_NAME))
     run(*uv_version_args(bumps, package=CLI_NAME))
 
 
-def uv_version_args(bumps: list[BumpType], package: str | None = None) -> list[str]:
-    """Return uv version command arguments in bump order."""
-    args = ["uv", "version", "--frozen"]
+def preview_versions(bumps: list[BumpType]) -> str:
+    """Preview all workspace versions and ensure they agree before any mutation."""
+    versions: list[str] = []
+    for package in (None, LIB_NAME, CLI_NAME):
+        result = run(
+            *uv_version_args(bumps, package=package, dry_run=True, short=True),
+            capture_output=True,
+        )
+        version = result.stdout.strip()
+        if not version:
+            target = package or "workspace root"
+            raise RuntimeError(f"uv did not preview a version for {target}")
+        versions.append(version)
+
+    if len(set(versions)) != 1:
+        raise RuntimeError(
+            "Version preview mismatch: "
+            f"root={versions[0]}, lib={versions[1]}, cli={versions[2]}"
+        )
+
+    return versions[0]
+
+
+def uv_version_args(
+    bumps: list[BumpType],
+    package: str | None = None,
+    *,
+    dry_run: bool = False,
+    short: bool = False,
+) -> list[str]:
+    """Build a uv version command that preserves bump order."""
+    args = ["uv", "version"]
+    if dry_run:
+        args.append("--dry-run")
+    if short:
+        args.append("--short")
+    args.append("--frozen")
 
     for bump in bumps:
         args.extend(["--bump", bump.value])
@@ -128,7 +213,7 @@ def update_dependency_pin(version: str) -> None:
 
 
 def replace_exact_pin(text: str, package: str, version: str) -> str:
-    """Return text with an exact dependency pin replaced."""
+    """Replace an exact dependency pin with a new version."""
     pattern = rf"({re.escape(package)}==)([^\s,;\"']+)"
     updated, count = re.subn(pattern, rf"\g<1>{version}", text, count=1)
 
@@ -144,18 +229,20 @@ def refresh_lockfile() -> None:
 
 
 def commit_bump(version: str) -> None:
-    """Stage changed version files and commit the release bump."""
+    """Stage changed files and commit the version bump."""
     prefix = typer.style("Created commit", fg=typer.colors.GREEN, bold=True)
     message = (
         f"chore(release): bump version to v{version}\n\n"
         "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
     )
 
-    files = (ROOT_PYPROJECT, LIB_PYPROJECT, CLI_PYPROJECT, ROOT / "uv.lock")
+    # Stage only the files this script mutates
+    files = (ROOT_PYPROJECT, LIB_PYPROJECT, CLI_PYPROJECT, "uv.lock")
     for file_name in files:
         run("git", "add", str(file_name))
 
     run("git", "commit", "-m", message)
+
     typer.echo(f"{prefix} {message}")
 
 
@@ -165,12 +252,23 @@ def tag_commit(version: str) -> None:
     tag = f"v{version}"
 
     run("git", "tag", "-a", tag, "-m", tag)
+
     typer.echo(f"{prefix} {tag}")
 
 
-def run(*args: str) -> None:
+def run(
+    *args: str,
+    check: bool = True,
+    capture_output: bool = False,
+) -> subprocess.CompletedProcess[str]:
     """Run a command in the repository root."""
-    subprocess.run(args, check=True, cwd=ROOT)
+    return subprocess.run(
+        args,
+        check=check,
+        capture_output=capture_output,
+        text=True,
+        cwd=ROOT,
+    )
 
 
 if __name__ == "__main__":
